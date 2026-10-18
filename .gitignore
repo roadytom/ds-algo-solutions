@@ -43,3 +43,4 @@ C++/a.out
 C++/*.dSYM/
 C++/**/*.dSYM/
 C++/cmake-build-*/
+C++/.lc_cache/

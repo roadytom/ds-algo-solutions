@@ -17,6 +17,8 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0",
 }
 
+CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".lc_cache")
+
 GREEN = "\033[92m"
 RED = "\033[91m"
 YELLOW = "\033[93m"
@@ -852,7 +854,7 @@ def compile_harness(harness_code, compiler, cpp_file_dir):
 
     try:
         result = subprocess.run(
-            [compiler, "-std=c++23", "-O2", f"-I{cpp_file_dir}", "-o", tmp_bin, tmp_src.name],
+            [compiler, "-std=c++23", "-O2", "-DLOCAL", f"-I{cpp_file_dir}", f"-iquote{os.path.abspath(os.path.join(cpp_file_dir, '..', '..'))}", "-o", tmp_bin, tmp_src.name],
             capture_output=True,
             text=True,
             timeout=30,
@@ -878,8 +880,10 @@ def run_test(binary_path, input_str):
             text=True,
             timeout=10,
         )
+        if result.stderr:
+            sys.stderr.write(result.stderr)
         if result.returncode != 0:
-            return None, f"Runtime error (exit code {result.returncode})\n{result.stderr}"
+            return None, f"Runtime error (exit code {result.returncode})"
         return result.stdout.strip(), None
     except subprocess.TimeoutExpired:
         return None, "Time Limit Exceeded (10s)"
@@ -923,26 +927,44 @@ def main():
             sys.exit(1)
         problem_num = extracted
 
-    print(f"Fetching problem {problem_num} from LeetCode...")
-    try:
-        slug, title = fetch_problem_slug(problem_num)
-    except requests.RequestException as e:
-        print(f"{RED}Network error: {e}{RESET}")
-        sys.exit(1)
+    cache_file = os.path.join(CACHE_DIR, f"{problem_num}.json")
+    cached = None
+    if os.path.isfile(cache_file):
+        with open(cache_file, "r") as fh:
+            cached = json.load(fh)
+        print(f"Loaded problem {problem_num} from cache.")
 
-    if not slug:
-        print(f"{RED}Problem {problem_num} not found on LeetCode.{RESET}")
-        sys.exit(1)
+    if cached:
+        title = cached["title"]
+        test_inputs = cached["test_inputs"]
+        expected_outputs = cached["expected_outputs"]
+        metadata = cached["metadata"]
+    else:
+        print(f"Fetching problem {problem_num} from LeetCode...")
+        try:
+            slug, title = fetch_problem_slug(problem_num)
+        except requests.RequestException as e:
+            print(f"{RED}Network error: {e}{RESET}")
+            sys.exit(1)
 
-    try:
-        details = fetch_problem_details(slug)
-    except requests.RequestException as e:
-        print(f"{RED}Network error: {e}{RESET}")
-        sys.exit(1)
+        if not slug:
+            print(f"{RED}Problem {problem_num} not found on LeetCode.{RESET}")
+            sys.exit(1)
 
-    test_inputs = details.get("exampleTestcaseList", [])
-    expected_outputs = parse_expected_outputs(details.get("content", ""))
-    metadata = details.get("metaData", "")
+        try:
+            details = fetch_problem_details(slug)
+        except requests.RequestException as e:
+            print(f"{RED}Network error: {e}{RESET}")
+            sys.exit(1)
+
+        test_inputs = details.get("exampleTestcaseList", [])
+        expected_outputs = parse_expected_outputs(details.get("content", ""))
+        metadata = details.get("metaData", "")
+
+        os.makedirs(CACHE_DIR, exist_ok=True)
+        with open(cache_file, "w") as fh:
+            json.dump({"title": title, "test_inputs": test_inputs, "expected_outputs": expected_outputs, "metadata": metadata}, fh)
+        print(f"Cached problem {problem_num}.")
 
     if not test_inputs:
         print(f"{YELLOW}No sample test cases found.{RESET}")
