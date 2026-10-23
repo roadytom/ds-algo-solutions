@@ -2,9 +2,10 @@
  * 3405 - Sliding Window OR
  * https://cses.fi/problemset/task/3405/
  *
- * D&C block decomposition: split into blocks of size k.
- * Suffix ORs go backward within each block, prefix ORs go forward.
+ * Block decomposition (two-stack trick, offline view).
+ * Split array into blocks of size k. Precompute suffix/prefix ORs.
  * Any window of size k crosses at most one block boundary.
+ * O(n) time, O(k) space.
  */
 #include <bits/stdc++.h>
 #ifdef LOCAL
@@ -20,43 +21,43 @@ void solve() {
     long long x, a, b, c;
     cin >> x >> a >> b >> c;
 
-    long long ans = 0;
-    long long gen = x;
-    vector<long long> vals(k), suf(k), pre(k), prev_suf(k);
+    long long answer = 0;
+    long long cur = x;
+    vector<long long> block(k), suffix(k), prefix(k), prev_suffix(k);
 
     int num_blocks = (n + k - 1) / k;
 
-    for (int blk = 0; blk < num_blocks; blk++) {
-        int start = blk * k;
+    for (int bi = 0; bi < num_blocks; bi++) {
+        int start = bi * k;
         int end = min(start + k, n);
-        int sz = end - start;
+        int size = end - start;
 
-        for (int i = 0; i < sz; i++) {
-            vals[i] = gen;
+        for (int i = 0; i < size; i++) {
+            block[i] = cur;
             if (start + i + 1 < n)
-                gen = (a * gen % c + b % c) % c;
+                cur = (a * cur % c + b % c) % c;
         }
 
-        suf[sz - 1] = vals[sz - 1];
-        for (int i = sz - 2; i >= 0; i--)
-            suf[i] = suf[i + 1] | vals[i];
+        suffix[size - 1] = block[size - 1];
+        for (int i = size - 2; i >= 0; i--)
+            suffix[i] = suffix[i + 1] | block[i];
 
-        pre[0] = vals[0];
-        for (int i = 1; i < sz; i++)
-            pre[i] = pre[i - 1] | vals[i];
+        prefix[0] = block[0];
+        for (int i = 1; i < size; i++)
+            prefix[i] = prefix[i - 1] | block[i];
 
-        if (sz == k)
-            ans ^= suf[0];
+        if (size == k)
+            answer ^= suffix[0];
 
-        if (blk > 0) {
-            for (int j = 1; j < k && j - 1 < sz; j++)
-                ans ^= prev_suf[j] | pre[j - 1];
+        if (bi > 0) {
+            for (int offset = 1; offset < k && offset - 1 < size; offset++)
+                answer ^= prev_suffix[offset] | prefix[offset - 1];
         }
 
-        swap(prev_suf, suf);
+        swap(prev_suffix, suffix);
     }
 
-    cout << ans << endl;
+    cout << answer << endl;
 }
 
 int main() {
