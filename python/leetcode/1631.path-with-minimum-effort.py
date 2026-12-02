@@ -3,6 +3,9 @@
 #
 # [1631] Path With Minimum Effort
 #
+from heapq import heappop, heappush
+from typing import List
+
 
 # @lc code=start
 class Solution:

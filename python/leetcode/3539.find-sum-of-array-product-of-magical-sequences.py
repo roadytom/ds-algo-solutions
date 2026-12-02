@@ -13,5 +13,4 @@ class Solution:
 
             if curr_m < 0 or curr_k < 0:
                 return 0
-            if memo[idx][curr_m][curr_k][mask]
 # @lc code=end

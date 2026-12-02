@@ -132,7 +132,6 @@ def solve():
     n, l, r, k = read_int_list()
 
 
-
 def main():
     T = read_int()
     for _ in range(T):

@@ -144,7 +144,9 @@ def main(n):
             ans += dp(row + 2, col)
             ans += dp(row, col + 2)
         return ans
+
     print(dp(0, 0))
+
 
 if __name__ == '__main__':
     main(4)

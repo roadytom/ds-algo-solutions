@@ -131,7 +131,6 @@ INF = float("inf")
 
 def main():
     n = read_int()
-    
 
 
 if __name__ == '__main__':

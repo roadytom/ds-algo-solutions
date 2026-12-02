@@ -1,4 +1,4 @@
-from bisect import bisect_left, insort
+from bisect import bisect_left
 
 from typing import List
 
@@ -19,4 +19,5 @@ class Solution:
                 mon_inc_stack.append((height, idx))
         return max_area
 
-print(Solution().maxArea([1,8,6,2,5,4,8,3,7]))
+
+print(Solution().maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7]))

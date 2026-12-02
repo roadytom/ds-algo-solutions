@@ -68,8 +68,9 @@ INF = float("inf")
 
 
 def main():
-    arr = make_list(1, 2, 3,3, default=-1)
+    arr = make_list(1, 2, 3, 3, default=-1)
     print(arr)
+
 
 if __name__ == '__main__':
     main()
